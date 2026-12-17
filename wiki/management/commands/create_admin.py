@@ -11,7 +11,7 @@ class Command(BaseCommand):
         email = os.environ.get('ADMIN_EMAIL', '')
         password = os.environ.get('ADMIN_PASSWORD', '')
 
-        if not username or not email or not password:
+        if not username or not password:
             raise CommandError('Username or email or password is required')
 
         user = User.objects.filter(username=username).first()
