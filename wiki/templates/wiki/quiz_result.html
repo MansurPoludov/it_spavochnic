@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Результат: ИТ-справочник{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Результат: {{ score }} из {{ total }}</h1>
+  <div class="meter big"><i style="width:{{ percent }}%"></i></div>
+  <p>{% if percent >= 80 %}Отлично, тема освоена.{% else %}Повторите разделы справочника и попробуйте ещё раз.{% endif %}</p>
+  {% for r in rows %}
+  <div class="card q {% if r.ok %}ok{% else %}bad{% endif %}">
+    <strong>{{ forloop.counter }}. {{ r.q.text }}</strong>
+    <p>Ваш ответ: {% if r.chosen %}{{ r.chosen.text }}{% else %}не выбран{% endif %}{% if r.ok %} ✓{% else %} ✗{% endif %}</p>
+    {% if not r.ok and r.right %}<p>Верно: <b>{{ r.right.text }}</b></p>{% endif %}
+    {% if r.q.explanation %}<p class="mute">{{ r.q.explanation }}</p>{% endif %}
+    {% if r.q.article %}<a class="link" href="{{ r.q.article.get_absolute_url }}">Читать: {{ r.q.article.title }}</a>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="actions"><a class="btn btn-primary" href="{% url 'quiz' %}">Пройти заново</a><a class="btn" href="{% url 'home' %}">В справочник</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load wiki_extras %}
+{% block title %}Профиль: ИТ-справочник{% endblock %}
+{% block content %}
+<h1>Профиль: {{ user.username }}</h1>
+<div class="card">
+  <p><b>Прогресс:</b> изучено {{ learned_n }} из {{ total }}</p>
+  <div class="meter big"><i style="width:{% if total %}{% widthratio learned_n total 100 %}{% else %}0{% endif %}%"></i></div>
+</div>
+<div class="two">
+  <section><h2>Закладки</h2>
+    <div class="list">{% for b in bookmarks %}{% include 'wiki/_row.html' with a=b.article show_cat=True %}{% empty %}<p class="mute">Закладок нет: откройте статью и нажмите «В закладки».</p>{% endfor %}</div>
+  </section>
+  <section><h2>Мои статьи</h2>
+    <div class="list">{% for a in mine %}{% include 'wiki/_row.html' with show_cat=True %}{% empty %}<p class="mute">Вы ещё не добавляли статей. <a class="link" href="{% url 'article_create' %}">Добавить</a></p>{% endfor %}</div>
+    <h2>Результаты тестов</h2>
+    {% for t in attempts %}<p>{{ t.created|date:"d.m.Y H:i" }}: {{ t.score }} из {{ t.total }}</p>{% empty %}<p class="mute">Попыток пока нет.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

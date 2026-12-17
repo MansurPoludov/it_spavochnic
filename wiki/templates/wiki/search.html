@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Поиск: ИТ-справочник{% endblock %}
+{% block content %}
+<h1>Поиск</h1>
+<form class="bigsearch" action="{% url 'search' %}" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Название, определение или пример" aria-label="Поиск">
+  <button class="btn btn-primary" type="submit">Найти</button>
+</form>
+{% if q %}
+  <p class="mute">Найдено: {{ results|length }}</p>
+  <div class="list">{% for a in results %}{% include 'wiki/_row.html' with show_cat=True %}{% empty %}
+    <p>По запросу «{{ q }}» ничего нет. Проверьте написание или <a class="link" href="{% url 'article_create' %}">добавьте свою статью</a>.</p>
+  {% endfor %}</div>
+{% else %}
+  <p class="mute">Введите слово: ищем по названию, определению, примеру и тексту статьи.</p>
+{% endif %}
+{% endblock %}

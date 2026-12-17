@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load wiki_extras %}
+{% block title %}{{ cat.name }}: ИТ-справочник{% endblock %}
+{% block content %}
+<div style="--c:{{ cat.color }}">
+  <nav class="crumbs"><a href="{% url 'home' %}">Главная</a> / <span>{{ cat.name }}</span></nav>
+  <header class="cat-head">
+    <span class="kicker">Раздел · {{ count }} статей</span>
+    <h1>{{ cat.name }}</h1>
+    <p class="mute">{{ cat.description }}</p>
+  </header>
+  <div class="toolbar">
+    <input class="input" type="search" data-filter placeholder="Фильтр по разделу" aria-label="Фильтр по разделу">
+    <div class="az">{% for letter, items in groups %}<a href="#l-{{ forloop.counter }}">{{ letter }}</a>{% endfor %}</div>
+  </div>
+  {% for letter, items in groups %}
+  <section class="group" id="l-{{ forloop.counter }}">
+    <h2 class="letter">{{ letter }}</h2>
+    <div class="list">{% for a in items %}{% include 'wiki/_row.html' with show_cat=False %}{% endfor %}</div>
+  </section>
+  {% empty %}
+  <p class="mute">В этом разделе пока нет статей.</p>
+  {% endfor %}
+  <p class="mute" id="nothing" hidden>Ничего не найдено.</p>
+</div>
+{% endblock %}

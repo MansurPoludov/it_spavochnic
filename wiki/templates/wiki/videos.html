@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Видео: ИТ-справочник{% endblock %}
+{% block content %}
+<div class="sec-head"><h1>Видео</h1>{% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'video_add' %}">Добавить видео</a>{% endif %}</div>
+{% if videos %}
+<div class="vgrid">{% for v in videos %}{% include 'wiki/_video.html' %}{% endfor %}</div>
+{% else %}
+<div class="card empty"><p>Видео пока нет.</p>
+{% if user.is_authenticated %}<p>Добавьте первое: ссылку на ролик или собственный файл.</p>{% else %}<p><a class="link" href="{% url 'login' %}">Войдите</a>, чтобы добавлять видео.</p>{% endif %}</div>
+{% endif %}
+{% endblock %}

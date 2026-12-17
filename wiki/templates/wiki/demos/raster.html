@@ -1,0 +1,27 @@
+<section class="demo">
+  <h2>Растр и вектор: увеличьте и сравните</h2>
+  <p class="mute">Растровая картинка состоит из пикселей, а вектор описан формулой и остаётся гладким при любом увеличении.</p>
+  <label class="rng" for="rs-z">Увеличение: <b id="rs-v">1×</b> <input type="range" id="rs-z" min="1" max="6" step="0.5" value="1"></label>
+  <div class="cmp">
+    <figure><svg id="rs-r" viewBox="0 0 180 180" role="img" aria-label="Растровый круг"><g id="rs-g"></g></svg><figcaption>Растр: пиксели</figcaption></figure>
+    <figure><svg id="rs-s" viewBox="0 0 180 180" role="img" aria-label="Векторный круг"><circle cx="90" cy="90" r="60"/></svg><figcaption>Вектор: формула круга</figcaption></figure>
+  </div>
+</section>
+<script>
+(function () {
+  var h = '';
+  for (var i = 0; i < 18; i++) for (var j = 0; j < 18; j++) {
+    var dx = i * 10 + 5 - 90, dy = j * 10 + 5 - 90;
+    if (dx * dx + dy * dy < 3600) h += '<rect x="' + i * 10 + '" y="' + j * 10 + '" width="10" height="10"/>';
+  }
+  document.getElementById('rs-g').innerHTML = h;
+  var z = document.getElementById('rs-z');
+  z.addEventListener('input', function () {
+    var k = +z.value, s = 180 / k, t = (k - 1) / 5, cx = 90 + 42 * t, cy = 90 - 42 * t;
+    var vb = (cx - s / 2) + ' ' + (cy - s / 2) + ' ' + s + ' ' + s;
+    document.getElementById('rs-r').setAttribute('viewBox', vb);
+    document.getElementById('rs-s').setAttribute('viewBox', vb);
+    document.getElementById('rs-v').textContent = k + '×';
+  });
+})();
+</script>

@@ -1,0 +1,41 @@
+<section class="demo">
+  <h2>Как это работает</h2>
+  <p class="mute">Что происходит, когда вы вводите адрес сайта в браузере. Нажимайте «Дальше» или выберите шаг.</p>
+  <svg viewBox="0 0 720 120" role="img" aria-label="Путь запроса от браузера к серверу">
+    <line x1="90" y1="60" x2="630" y2="60" class="d-line"/>
+    <g id="rq-nodes"></g>
+    <circle id="rq-dot" r="9" cx="90" cy="60"/>
+  </svg>
+  <div class="actions" id="rq-steps"></div>
+  <p id="rq-text" class="demo-text"></p>
+  <button class="btn btn-primary" type="button" id="rq-next">Дальше</button>
+</section>
+<script>
+(function () {
+  var S = [["Браузер", "Вы вводите адрес. Браузер формирует запрос."],
+           ["DNS", "DNS переводит имя сайта в IP-адрес."],
+           ["Сервер", "Запрос по IP приходит на сервер сайта. Соединение защищено HTTPS."],
+           ["Страница", "Сервер присылает HTML, картинки и скрипты, а браузер собирает страницу."]];
+  var xs = [90, 270, 450, 630], cur = 0;
+  var nodes = document.getElementById('rq-nodes'), steps = document.getElementById('rq-steps');
+  var dot = document.getElementById('rq-dot'), txt = document.getElementById('rq-text');
+  nodes.innerHTML = S.map(function (s, i) {
+    return '<rect class="d-node" x="' + (xs[i] - 50) + '" y="30" width="100" height="60" rx="8"/>' +
+           '<text x="' + xs[i] + '" y="65" text-anchor="middle">' + s[0] + '</text>';
+  }).join('');
+  steps.innerHTML = S.map(function (s, i) {
+    return '<button class="btn" type="button" data-i="' + i + '">' + (i + 1) + '. ' + s[0] + '</button>';
+  }).join('');
+  function go(i) {
+    cur = i;
+    dot.setAttribute('cx', xs[i]);
+    dot.style.cx = xs[i] + 'px';
+    txt.textContent = S[i][1];
+    nodes.querySelectorAll('.d-node').forEach(function (n, j) { n.classList.toggle('on', j === i); });
+    steps.querySelectorAll('button').forEach(function (b, j) { b.classList.toggle('on', j === i); });
+  }
+  steps.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  document.getElementById('rq-next').addEventListener('click', function () { go((cur + 1) % S.length); });
+  go(0);
+})();
+</script>

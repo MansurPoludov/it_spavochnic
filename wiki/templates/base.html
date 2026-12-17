@@ -1,0 +1,62 @@
+{% load static wiki_extras %}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ИТ-справочник{% endblock %}</title>
+<meta name="description" content="Справочник по информационным технологиям: определения, примеры, видео и тест.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb224'/%3E%3Cpath d='M12 10l-6 6 6 6M20 10l6 6-6 6' stroke='%231a1200' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'wiki/style.css' %}">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'home' %}"><span class="mark">{% icon 'code' 18 %}</span><span>ИТ-справочник</span></a>
+    <nav class="nav" aria-label="Основное меню">
+      <a href="{% url 'home' %}#sections">Разделы</a>
+      <a href="{% url 'videos' %}">Видео</a>
+      <a href="{% url 'quiz' %}">Тест</a>
+      <a href="{% url 'random' %}">Случайная</a>
+    </nav>
+    <span class="grow"></span>
+    <form class="sform" action="{% url 'search' %}" role="search">
+      <input type="search" name="q" placeholder="Поиск (нажмите /)" value="{{ request.GET.q }}" aria-label="Поиск по справочнику">
+    </form>
+    <button class="iconbtn" id="theme" type="button" aria-label="Сменить тему оформления" title="Тема оформления"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <div class="acct">
+      {% if user.is_authenticated %}
+        <a class="btn btn-amber btn-sm" href="{% url 'article_create' %}">Добавить статью</a>
+        <a class="who" href="{% url 'profile' %}"><span class="avatar">{{ user.username|slice:":1"|upper }}</span><span>{{ user.username }}</span></a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet" type="submit">Выйти</button></form>
+      {% else %}
+        <a class="quiet" href="{% url 'login' %}">Войти</a>
+        <a class="btn btn-amber btn-sm" href="{% url 'register' %}">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% if messages %}<div class="wrap">{% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% block hero %}{% endblock %}
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand"><span class="mark">{% icon 'code' 18 %}</span><span>ИТ-справочник</span></div>
+      <p>Учебный проект по дисциплине «Мультимедийные технологии». Определения, примеры, видео и тест по информационным технологиям.</p>
+    </div>
+    <div><h4>Разделы</h4><ul>{% for c in nav_cats %}<li><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></li>{% endfor %}</ul></div>
+    <div><h4>Сайт</h4><ul>
+      <li><a href="{% url 'videos' %}">Видео</a></li>
+      <li><a href="{% url 'quiz' %}">Тест</a></li>
+      {% if user.is_authenticated %}<li><a href="{% url 'profile' %}">Профиль</a></li><li><a href="{% url 'article_create' %}">Добавить статью</a></li>
+      {% else %}<li><a href="{% url 'login' %}">Войти</a></li><li><a href="{% url 'register' %}">Регистрация</a></li>{% endif %}
+    </ul></div>
+  </div>
+</footer>
+<script src="{% static 'wiki/app.js' %}"></script>
+</body>
+</html>

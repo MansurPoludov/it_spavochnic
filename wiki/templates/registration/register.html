@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация: ИТ-справочник{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Регистрация</h1>
+  <form method="post" class="card">{% csrf_token %}
+    {% include 'wiki/_fields.html' %}
+    <div class="actions"><button class="btn btn-primary" type="submit">Создать аккаунт</button></div>
+  </form>
+</div>
+{% endblock %}

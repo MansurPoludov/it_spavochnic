@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Тест: ИТ-справочник{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Проверьте себя</h1>
+  <p class="mute">{{ questions|length }} случайных вопросов. Ответы проверяются после отправки{% if not user.is_authenticated %}; войдите, чтобы сохранялась история результатов{% endif %}.</p>
+  {% if questions %}
+  <form method="post">{% csrf_token %}
+    {% for q in questions %}
+    <fieldset class="card q">
+      <legend>{{ forloop.counter }}. {{ q.text }}</legend>
+      <input type="hidden" name="qid" value="{{ q.id }}">
+      {% for c in q.shuffled %}<label class="opt"><input type="radio" name="q{{ q.id }}" value="{{ c.id }}"> <span>{{ c.text }}</span></label>{% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Проверить ответы</button>
+  </form>
+  {% else %}<p>Вопросов пока нет. Загрузите их командой <code>python manage.py seed</code> или добавьте в админке.</p>{% endif %}
+</div>
+{% endblock %}

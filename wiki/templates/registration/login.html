@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Вход: ИТ-справочник{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Вход</h1>
+  <form method="post" class="card">{% csrf_token %}
+    {% include 'wiki/_fields.html' %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="actions"><button class="btn btn-primary" type="submit">Войти</button><a class="btn" href="{% url 'register' %}">Регистрация</a></div>
+  </form>
+</div>
+{% endblock %}

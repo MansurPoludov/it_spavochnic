@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load wiki_extras %}
+{% block hero %}
+<div class="band">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Справочник · ИТ</div>
+      <h1>Информационные технологии простыми словами</h1>
+      <p class="lead">Определения, примеры, видео и тест для самопроверки. Справочник можно пополнять своими статьями.</p>
+      <form class="hsearch" action="{% url 'search' %}" role="search">
+        <input type="search" name="q" placeholder="Например: DNS, SSD, фишинг" aria-label="Поиск по справочнику">
+        <button class="btn btn-amber" type="submit">Найти</button>
+      </form>
+      {% if quick %}<p class="quick">Часто ищут:{% for a in quick %}<a href="{{ a.get_absolute_url }}">{{ a.title }}</a>{% endfor %}</p>{% endif %}
+    </div>
+    {% if tod %}
+    <a class="termc" href="{{ tod.get_absolute_url }}">
+      <div class="termc-bar"><i></i><i></i><i></i><span>термин дня</span></div>
+      <div class="termc-body">
+        <p><span class="pr">$</span> define <b>{{ tod.title }}</b></p>
+        <p class="out">{{ tod.definition }}</p>
+        <p class="meta"><span>раздел: {{ tod.category.name }}</span><span class="go">читать →</span></p>
+      </div>
+    </a>
+    {% endif %}
+  </div>
+  <div class="strip"><div class="wrap strip-in">
+    <span><b>{{ total }}</b>статей</span><span><b>{{ cats|length }}</b>разделов</span><span><b>{{ qn }}</b>вопросов в тесте</span>
+  </div></div>
+</div>
+{% endblock %}
+{% block content %}
+<section id="sections">
+  <div class="sec-head"><h2>Разделы</h2></div>
+  <div class="cats">
+    {% for c in cats %}
+    <article class="cat-card" style="--c:{{ c.color }}">
+      <div class="cat-top"><span class="cat-no">{{ c.no }}</span><span class="cat-ico">{% icon c.icon 30 %}</span></div>
+      <h3><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></h3>
+      <p>{{ c.description }}</p>
+      <ul>{% for a in c.top %}<li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a></li>{% endfor %}</ul>
+      <a class="cat-all" href="{{ c.get_absolute_url }}">Все статьи ({{ c.n }}) →</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Новые статьи</h2></div>
+  <div class="list cols">{% for a in latest %}{% include 'wiki/_row.html' with show_cat=True %}{% endfor %}</div>
+</section>
+
+{% if videos %}
+<section>
+  <div class="sec-head"><h2>Видео</h2><a class="link" href="{% url 'videos' %}">Все видео</a></div>
+  <div class="vgrid">{% for v in videos %}{% include 'wiki/_video.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

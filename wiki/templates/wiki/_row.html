@@ -1,0 +1,9 @@
+{% load wiki_extras %}
+<a class="row-item" href="{{ a.get_absolute_url }}" style="--c:{{ a.category.color }}" data-text="{{ a.title|lower }} {{ a.definition|lower }}">
+  <span class="ico">{% if a.image %}<img src="{{ a.image.url }}" alt="">{% else %}{% icon a.icon 26 %}{% endif %}</span>
+  <span class="row-body">
+    <span class="row-title">{{ a.title }}{% if a.id in learned %}<span class="tick" title="Изучено">✓</span>{% endif %}</span>
+    <span class="row-def">{{ a.definition }}</span>
+  </span>
+  {% if show_cat %}<span class="row-meta">{{ a.category.name }}</span>{% endif %}
+</a>

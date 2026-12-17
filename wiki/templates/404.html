@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Страница не найдена: ИТ-справочник{% endblock %}
+{% block content %}
+<div class="narrow empty" style="margin:40px auto">
+  <p class="lab" style="font:500 13px var(--mono);letter-spacing:.14em;color:var(--mute)">ОШИБКА 404</p>
+  <h1>Такой страницы нет</h1>
+  <p class="mute">Возможно, статью удалили или адрес набран с ошибкой. Попробуйте поиск или откройте случайную статью.</p>
+  <div class="actions" style="justify-content:center;margin-top:20px">
+    <a class="btn btn-primary" href="{% url 'home' %}">На главную</a>
+    <a class="btn" href="{% url 'random' %}">Случайная статья</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load wiki_extras %}
+{% block title %}{{ a.title }}: ИТ-справочник{% endblock %}
+{% block content %}
+<div style="--c:{{ a.category.color }}">
+  <nav class="crumbs"><a href="{% url 'home' %}">Главная</a> / <a href="{{ a.category.get_absolute_url }}">{{ a.category.name }}</a> / <span>{{ a.title }}</span></nav>
+  <div class="doc">
+    <nav class="snav" aria-label="Статьи раздела">
+      <span class="lab">{{ a.category.name }}</span>
+      {% for s in siblings %}<a href="{{ s.get_absolute_url }}"{% if s.pk == a.pk %} class="active" aria-current="page"{% endif %}><span>{{ s.title }}</span>{% if s.id in learned %}<span class="tick">✓</span>{% endif %}</a>{% endfor %}
+    </nav>
+
+    <article class="doc-main">
+      {% if not a.is_published %}<div class="msg warning">Статья скрыта: её видите только вы и администраторы.</div>{% endif %}
+      <span class="kicker">{{ a.category.name }}</span>
+      <h1>{{ a.title }}</h1>
+      <p class="lead">{{ a.definition }}</p>
+
+      <div class="docbar">
+        <button class="btn btn-sm" type="button" data-speak="{{ a.title }}. {{ a.definition }}">Озвучить</button>
+        <button class="btn btn-sm" type="button" data-copy>Копировать ссылку</button>
+        {% if user.is_authenticated %}
+        <a class="btn btn-sm" href="{% url 'video_add' %}?article={{ a.pk }}">Добавить видео</a>
+        <form method="post" action="{% url 'bookmark' a.slug %}">{% csrf_token %}<button class="btn btn-sm{% if marked %} on{% endif %}" type="submit">{% if marked %}В закладках{% else %}В закладки{% endif %}</button></form>
+        <form method="post" action="{% url 'learned' a.slug %}">{% csrf_token %}<button class="btn btn-sm{% if is_learned %} on{% endif %}" type="submit">{% if is_learned %}Изучено ✓{% else %}Отметить изученным{% endif %}</button></form>
+        {% endif %}
+        {% if can_edit %}
+        <a class="btn btn-sm" href="{% url 'article_edit' a.slug %}">Изменить</a>
+        <a class="btn btn-sm btn-danger" href="{% url 'article_delete' a.slug %}">Удалить</a>
+        {% endif %}
+      </div>
+      {% if not user.is_authenticated %}<p class="mute" style="margin:-12px 0 24px;font-size:14px"><a class="link" href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите</a>, чтобы вести закладки и отмечать изученное.</p>{% endif %}
+
+      {% if a.example %}<div class="example"><span class="ex-label">Пример</span>{{ a.example }}</div>{% endif %}
+      {% if body_html %}<div class="prose">{{ body_html }}</div>{% endif %}
+      {% if rest_images %}<h2>Иллюстрации</h2><div class="gallery">{% for n, im in rest_images %}<figure class="art-fig"><a href="{{ im.image.url }}" target="_blank" rel="noopener" title="Открыть в полном размере"><img src="{{ im.image.url }}" alt="{{ im.caption }}" loading="lazy"></a><figcaption>Рис. {{ n }}{% if im.caption %}. {{ im.caption }}{% endif %}</figcaption></figure>{% endfor %}</div>{% endif %}
+      {% if a.demo %}{% include "wiki/demos/"|add:a.demo|add:".html" %}{% endif %}
+      {% if rest_videos %}<h2>Видео по теме</h2><div class="vgrid">{% for v in rest_videos %}{% include 'wiki/_video.html' %}{% endfor %}</div>{% endif %}
+      {% if related %}<h2>См. также</h2><div class="list">{% for r in related %}{% include 'wiki/_row.html' with a=r show_cat=False %}{% endfor %}</div>{% endif %}
+    </article>
+
+    <aside class="doc-side">
+      <figure class="figure">
+        <div class="fig-box{% if a.image %} photo{% endif %}">{% if a.image %}<a href="{{ a.image.url }}" target="_blank" rel="noopener" title="Открыть в полном размере"><img src="{{ a.image.url }}" alt="Иллюстрация: {{ a.title }}"></a>{% else %}{% icon a.icon 84 %}{% endif %}</div>
+        <figcaption>Рис. {{ a.title }}{% if a.image %} · <a class="link" href="{{ a.image.url }}" target="_blank" rel="noopener">в полном размере</a>{% endif %}</figcaption>
+      </figure>
+      <dl class="facts">
+        <dt>Раздел</dt><dd><a class="link" href="{{ a.category.get_absolute_url }}">{{ a.category.name }}</a></dd>
+        <dt>Автор</dt><dd>{% if a.author %}{{ a.author.username }}{% else %}редакция{% endif %}</dd>
+        <dt>Обновлено</dt><dd>{{ a.updated|date:"d.m.Y" }}</dd>
+      </dl>
+    </aside>
+  </div>
+</div>
+{% endblock %}

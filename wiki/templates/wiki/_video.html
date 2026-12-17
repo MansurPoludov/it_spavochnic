@@ -1,0 +1,11 @@
+<figure class="video">
+  {% if v.file %}<video controls preload="metadata" src="{{ v.file.url }}"></video>
+  {% elif v.embed_url %}<iframe src="{{ v.embed_url }}" title="{{ v.title }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>{% endif %}
+  <figcaption>
+    <strong>{{ v.title }}</strong>
+    {% if v.article %}<a class="link" href="{{ v.article.get_absolute_url }}">Статья: {{ v.article.title }}</a>{% endif %}
+    {% if user.is_authenticated and user.is_staff or v.added_by_id == user.id and user.is_authenticated %}
+    <form method="post" action="{% url 'video_delete' v.pk %}" class="inline">{% csrf_token %}<button class="linkbtn" type="submit">Удалить</button></form>
+    {% endif %}
+  </figcaption>
+</figure>
