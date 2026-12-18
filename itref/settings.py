@@ -86,8 +86,10 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     'default': {
         # На Render задайте CLOUDINARY_URL; без неё файлы сохраняются в папку media
-        'BACKEND': ('wiki.storage.CloudinaryStorage' if os.environ.get('CLOUDINARY_URL')
-                    else 'django.core.files.storage.FileSystemStorage'),
+        'BACKEND': ('wiki.storage.CloudinaryStorage'
+            if os.environ.get('CLOUDINARY_URL', '').startswith('cloudinary://')
+            and '<' not in os.environ.get('CLOUDINARY_URL', '')
+            else 'django.core.files.storage.FileSystemStorage'),
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
